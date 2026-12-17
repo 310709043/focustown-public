@@ -178,16 +178,40 @@ describe("WaitingView", () => {
     expect(transport.ops().at(-1)).toBe("cancel");
   });
 
-  test("after a long wait it says plainly it may take a while", () => {
+  test("stage hints appear at 30s and 1min, and the long-wait exit at 3min", () => {
+    act(() => {
+      store().setAdult(true);
+      useLbtStore.setState({ mode: "live" });
+      store().startWaiting("小橘");
+    });
+    render(<WaitingView />);
+
+    expect(screen.queryByText("lbt.waiting.stage.halfMinute")).toBeNull();
+
+    act(() => void vi.advanceTimersByTime(30_000));
+    expect(screen.getByText("lbt.waiting.stage.halfMinute")).toBeInTheDocument();
+    expect(screen.getByText('lbt.waiting.elapsed({"time":"0:30"})')).toBeInTheDocument();
+
+    act(() => void vi.advanceTimersByTime(30_000));
+    expect(screen.getByText("lbt.waiting.stage.minute")).toBeInTheDocument();
+
+    act(() => void vi.advanceTimersByTime(120_000));
+    expect(screen.getByText("lbt.waiting.longWait")).toBeInTheDocument();
+    expect(screen.getByText('lbt.waiting.elapsed({"time":"3:00"})')).toBeInTheDocument();
+  });
+
+  test("the wait offers an opening topic to bring into the chat", () => {
     act(() => {
       store().setAdult(true);
       store().startWaiting("小橘");
     });
     render(<WaitingView />);
 
-    act(() => void vi.advanceTimersByTime(45_000));
+    expect(screen.getByText("lbt.waiting.openerLabel")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "lbt.waiting.takeTopic" }));
 
-    expect(screen.getByText("lbt.waiting.longWait")).toBeInTheDocument();
+    expect(store().skyTopic).toBeTruthy();
+    expect(screen.getByText(/lbt\.sky\.taken/)).toBeInTheDocument();
   });
 
   test("no head count while waiting; it says the town is finding someone", () => {

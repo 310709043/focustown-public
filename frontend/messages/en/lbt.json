@@ -136,7 +136,15 @@
     "cancel": "Back to the street corner",
     "townNow": "{online} in town right now, {waiting} waiting.",
     "searching": "The town is finding someone who fits. Hang on a moment.",
-    "longWait": "You haven’t been matched yet. Keep this tab open to keep waiting, or head back and try again later.",
+    "elapsed": "Waiting for {time}",
+    "stage": {
+      "halfMinute": "Matching needs another real person to be waiting too, so it can take a little while. You can leave this tab open and relax.",
+      "minute": "It's been a minute — thanks for still being here. Evenings are usually when the town is livelier; resting first is completely fine too."
+    },
+    "longWait": "It's been three minutes and no match yet. You can keep waiting, or head back and rest, then try again later — evenings are usually easier for meeting someone.",
+    "openerLabel": "While you wait, pick an opening line",
+    "openerHint": "It doesn't have to be perfect. Use it when someone arrives, or don't — up to you.",
+    "takeTopic": "Bring this topic",
     "offline": "Can't reach the town right now. Reconnecting…"
   },
   "chat": {

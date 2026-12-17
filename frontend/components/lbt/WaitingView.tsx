@@ -1,11 +1,14 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
-import { ENERGY_ID, LONG_WAIT_MS } from "@/lib/lbt/constants";
+import { config } from "@/lib/config";
+import { ENERGY_ID } from "@/lib/lbt/constants";
 import { useChimeStore } from "@/lib/lbt/chimeStore";
 import { useLbtStore } from "@/lib/lbt/sessionStore";
+import { currentSkyTopic, localizeSkyTopic, useSkyTopics } from "@/lib/lbt/skyTopics";
+import { formatWaited, waitStage } from "@/lib/lbt/waiting";
 
 import { ChimeToggle } from "./ChimeToggle";
 import { Notice } from "./Notice";
@@ -16,6 +19,7 @@ import { ThemeSkyDecor } from "./ThemeDecor";
 
 export function WaitingView({ android = false }: { android?: boolean }) {
   const t = useTranslations("lbt");
+  const locale = useLocale();
   const theme = useEffectiveLooks().style;
   const chimeOn = useChimeStore((s) => s.enabled);
   const energy = useLbtStore((s) => s.energy);
@@ -27,21 +31,32 @@ export function WaitingView({ android = false }: { android?: boolean }) {
   const invitation = useLbtStore((s) => s.companionInvitation);
   const answering = useLbtStore((s) => s.companionAnswering);
   const answerCompanion = useLbtStore((s) => s.answerCompanion);
-  const [longWait, setLongWait] = useState(false);
+  const skyTopic = useLbtStore((s) => s.skyTopic);
+  const takeSkyTopic = useLbtStore((s) => s.takeSkyTopic);
+  const loadTopics = useSkyTopics((s) => s.load);
+  const nextTopic = useSkyTopics((s) => s.next);
+  const topic = localizeSkyTopic(useSkyTopics(currentSkyTopic), locale);
+  const [now, setNow] = useState(() => Date.now());
 
+  // Today's sky topic, so the wait can be spent picking an opening line.
+  useEffect(() => {
+    void loadTopics(mode, config.apiBaseUrl);
+  }, [loadTopics, mode]);
+
+  // Tick once a second for the elapsed clock and the stage hints. The clock
+  // itself is aria-hidden; only the stage text is announced, when it changes.
   useEffect(() => {
     if (waitingSince === null) return;
-    const left = LONG_WAIT_MS - (Date.now() - waitingSince);
-    if (left <= 0) {
-      setLongWait(true);
-      return;
-    }
-    const timer = setTimeout(() => setLongWait(true), left);
-    return () => clearTimeout(timer);
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
   }, [waitingSince]);
 
+  const elapsedMs = waitingSince === null ? 0 : Math.max(0, now - waitingSince);
+  const stage = waitStage(elapsedMs);
+
   return (
-    <main className="view waiting-view" aria-live="polite">
+    <main className="view waiting-view">
       <div className="waiting-card">
         <TownSky />
         {theme ? <ThemeSkyDecor /> : null}
@@ -66,18 +81,47 @@ export function WaitingView({ android = false }: { android?: boolean }) {
           {t("waiting.breathe")}
         </p>
         {mode === "live" ? <p className="waiting-town">{t("waiting.searching")}</p> : null}
+        <p className="waiting-elapsed" aria-hidden="true">
+          {t("waiting.elapsed", { time: formatWaited(elapsedMs) })}
+        </p>
         {connection === "offline" ? (
           <p className="waiting-offline" role="status">
             {t("waiting.offline")}
           </p>
         ) : null}
-        {longWait && mode === "live" ? (
-          <p className="waiting-long">{t("waiting.longWait")}</p>
+        {stage !== "early" && mode === "live" ? (
+          <p className="waiting-long" role="status">
+            {t(stage === "long" ? "waiting.longWait" : `waiting.stage.${stage}`)}
+          </p>
         ) : null}
+        <section className="waiting-opener" aria-labelledby="waiting-opener-title">
+          <h2 id="waiting-opener-title">{t("waiting.openerLabel")}</h2>
+          {skyTopic ? (
+            <p role="status">{t("sky.taken", { word: skyTopic })}</p>
+          ) : (
+            <>
+              <p className="waiting-opener-word">{topic.word}</p>
+              <p>{t("waiting.openerHint")}</p>
+              <div className="waiting-opener-actions">
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => takeSkyTopic(topic.word)}
+                >
+                  {t("waiting.takeTopic")}
+                </button>
+                <button type="button" className="text-button" onClick={nextTopic}>
+                  {t("sky.another")} <span aria-hidden="true">↻</span>
+                </button>
+              </div>
+            </>
+          )}
+        </section>
         {invitation ? (
           <section
             className="companion-invitation"
             aria-labelledby="companion-title"
+            aria-live="polite"
           >
             <h2 id="companion-title">{t("companion.inviteTitle")}</h2>
             {invitation.nickname ? <p>{invitation.nickname}</p> : null}
