@@ -19,10 +19,12 @@ This file used to hold a separate, older copy of the project notes. It drifted (
 
 ## How to work
 
-- **A merge into `develop` deploys to production automatically** (`deploy-cloudflare-web.yml` for the website, `edge.yml` for the API, including remote D1 migrations). Never push to `develop` directly. Work on a branch, open a pull request, and let the owner merge it.
+- **A merge into `develop` deploys to production automatically** (`deploy-cloudflare-web.yml` for the website, `edge.yml` for the API, including remote D1 migrations). Never push to `develop` directly. Work on a branch, open a pull request, and merge only after the checks pass **and the owner has said to merge** (「合併」). Never switch off branch protection or required checks.
+- An agent may hold full GitHub and Cloudflare (`wrangler login`) access; `docs/handover-ai-agent.md` lists what that covers. Production changes still go through `develop`: never `wrangler deploy` a branch by hand. The one exception is an emergency `wrangler rollback` to the previous version when the site or API is down; tell the owner at once and fix forward through a pull request.
+- Nothing destructive without the owner's explicit request: no deleting Workers, D1 databases or tables, DNS records or the repository, and no remote `wrangler d1 execute` that writes. Schema changes go through `edge/migrations/` and `edge.yml`.
 - Run the checks in `CLAUDE.md` for what you touched (frontend: `pnpm typecheck && pnpm lint`, `npx vitest run tests/unit/lib/lbt tests/unit/components/lbt`; edge: `cd edge && pnpm test`) and say in the pull request which ones you ran and their result.
 - Never commit secrets, and never ask the owner to paste a token, password or key into a chat. Secrets live in GitHub Actions secrets, the `social` environment and `wrangler secret`; the owner sets them.
-- Do not read, export or summarise users' chats, reports or feedback, and do not request the admin token (`ADMIN_TOKEN`) or production D1 data to do your work.
+- Do not read, export or summarise users' chats, reports (`lbt_reports`) or feedback (`lbt_feedback`), and do not request the admin token (`ADMIN_TOKEN`). Production D1 queries are limited to counts and `lbt_daily_stats`.
 - The owner reads Traditional Chinese and is not an engineer: explain results in plain words.
 
 ## Product rules you must not break (details in `CLAUDE.md`)
