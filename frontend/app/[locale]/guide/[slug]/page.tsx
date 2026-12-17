@@ -6,7 +6,7 @@ import { ArticleLinks, GuideShell } from "@/components/lbt/GuideShell";
 import { Link, routing } from "@/i18n/routing";
 import { ARTICLES, type ArticleCopy, findArticle } from "@/lib/lbt/articles";
 import { fillLegalFacts } from "@/lib/lbt/legal";
-import { BRAND, guideOgImage, jsonLd, SITE_URL } from "@/lib/lbt/site";
+import { BRAND, guideOgImage, jsonLd, SITE_URL, X_DEFAULT_LOCALE } from "@/lib/lbt/site";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       canonical: path,
       languages: {
         ...Object.fromEntries(routing.locales.map((l) => [l, `/${l}/guide/${slug}`])),
-        "x-default": `/${routing.defaultLocale}/guide/${slug}`,
+        "x-default": `/${X_DEFAULT_LOCALE}/guide/${slug}`,
       },
     },
     openGraph: {

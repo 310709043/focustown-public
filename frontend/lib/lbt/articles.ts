@@ -14,6 +14,8 @@ export const ARTICLES = [
   { slug: "chat-topics", published: "2026-11-19", updated: "2026-11-19" },
   { slug: "feeling-down", published: "2026-11-19", updated: "2026-11-19" },
   { slug: "lonely", published: "2026-11-19", updated: "2026-11-19" },
+  { slug: "talk-to-stranger-online", published: "2026-12-18", updated: "2026-12-18" },
+  { slug: "lonely-at-night", published: "2026-12-18", updated: "2026-12-18" },
 ] as const;
 
 export type ArticleSlug = (typeof ARTICLES)[number]["slug"];

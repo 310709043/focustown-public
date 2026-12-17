@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import { GuideShell } from "@/components/lbt/GuideShell";
 import { routing } from "@/i18n/routing";
-import { BRAND } from "@/lib/lbt/site";
+import { BRAND, X_DEFAULT_LOCALE } from "@/lib/lbt/site";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       canonical: path,
       languages: {
         ...Object.fromEntries(routing.locales.map((language) => [language, `/${language}/collaborate`])),
-        "x-default": `/${routing.defaultLocale}/collaborate`,
+        "x-default": `/${X_DEFAULT_LOCALE}/collaborate`,
       },
     },
     openGraph: {
