@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { ARTICLES } from "@/lib/lbt/articles";
 import { LBT_LEGAL, POLICY_SLUGS } from "@/lib/lbt/legal";
-import { CONTENT_UPDATED, SITE_URL } from "@/lib/lbt/site";
+import { CONTENT_UPDATED, SITE_URL, X_DEFAULT_LOCALE } from "@/lib/lbt/site";
 
 // Only the LowBatteryTown public pages are indexed. The original
 // Focus Town routes (town, awards, legal, sign-in) and /demo are served with
@@ -36,7 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: {
         languages: {
           ...Object.fromEntries(routing.locales.map((l) => [l, `${SITE_URL}/${l}${page.path}`])),
-          "x-default": `${SITE_URL}/${routing.defaultLocale}${page.path}`,
+          "x-default": `${SITE_URL}/${X_DEFAULT_LOCALE}${page.path}`,
         },
       },
     })),

@@ -30,6 +30,7 @@ export default async function HomePage({
             url: `${SITE_URL}/${locale}`,
             description: t("description"),
             inLanguage: locale,
+            availableLanguage: ["zh-TW", "en"],
             applicationCategory: "SocialNetworkingApplication",
             operatingSystem: "Any (web browser)",
             browserRequirements: "Requires JavaScript",

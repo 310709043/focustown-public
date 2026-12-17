@@ -13,7 +13,21 @@ export const BRAND_ZH = "低電量小鎮";
 export const BRAND_ALIASES = [BRAND_ZH, "LowBattery", "低電量", "Low"];
 
 /** Date the homepage and guide last changed in substance (sitemap lastmod). */
-export const CONTENT_UPDATED = "2026-11-20";
+export const CONTENT_UPDATED = "2026-12-18";
+
+/**
+ * hreflang x-default: where search engines send visitors whose language we
+ * do not offer. English, so the rest of the world lands on a page it can
+ * read; the root path itself still follows the visitor's browser language
+ * (routing.defaultLocale is unchanged).
+ */
+export const X_DEFAULT_LOCALE = "en";
+
+/** Official profiles, for the Organization structured data (sameAs). */
+export const SOCIAL_PROFILES = [
+  "https://www.instagram.com/lowbatterytown",
+  "https://www.threads.net/@lowbatterytown",
+];
 
 /**
  * Share image of the guide (`slug` "guide") or one of its articles, drawn by

@@ -14,7 +14,7 @@ import { CloudflareAnalytics } from "@/components/analytics/CloudflareAnalytics"
 import { DirectionSync } from "@/components/chrome/DirectionSync";
 import { routing, type Locale } from "@/i18n/routing";
 import { lbtClientMessages } from "@/lib/lbt/clientMessages";
-import { BRAND, BRAND_ALIASES, jsonLd, SITE_URL } from "@/lib/lbt/site";
+import { BRAND, BRAND_ALIASES, jsonLd, SITE_URL, SOCIAL_PROFILES, X_DEFAULT_LOCALE } from "@/lib/lbt/site";
 import { TOWN_TIME_BOOT } from "@/lib/lbt/townTime";
 
 function isSupportedLocale(value: string): value is Locale {
@@ -61,7 +61,7 @@ export async function generateMetadata({
       canonical: `/${safe}`,
       languages: {
         ...languages,
-        "x-default": `/${routing.defaultLocale}`,
+        "x-default": `/${X_DEFAULT_LOCALE}`,
       },
     },
     openGraph: {
@@ -171,7 +171,7 @@ export default async function LocaleLayout({
                     alternateName: BRAND_ALIASES,
                     url: SITE_URL,
                     description: t("description"),
-                    inLanguage: locale,
+                    inLanguage: [...routing.locales],
                     publisher: { "@id": `${SITE_URL}/#org` },
                   },
                   {
@@ -181,6 +181,7 @@ export default async function LocaleLayout({
                     alternateName: BRAND_ALIASES,
                     url: SITE_URL,
                     logo: `${SITE_URL}/brand/icon-512.png`,
+                    sameAs: SOCIAL_PROFILES,
                   },
                 ],
               }),

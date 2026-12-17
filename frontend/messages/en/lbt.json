@@ -1,8 +1,8 @@
 {
   "meta": {
-    "title": "Free Anonymous Chat, No Sign-up | LowBatteryTown",
-    "description": "LowBatteryTown is free anonymous text chat for adults. Pick a nickname, match with a stranger, and start with 7 minutes. No account or download required. 18+.",
-    "keywords": "LowBatteryTown,low social battery,social battery,anonymous chat,anonymous chat room,one-on-one chat,talk to a stranger,someone to talk to,low-pressure chat,no sign-up chat",
+    "title": "Free Anonymous Chat With Strangers, No Sign-up | LowBatteryTown",
+    "description": "Talk to a stranger online with free anonymous chat. No sign-up or download: pick a nickname, chat one-on-one for 7 minutes, extend only if you both agree. 18+.",
+    "keywords": "LowBatteryTown,anonymous chat,chat with strangers,talk to a stranger online,free anonymous chat,no sign-up chat,anonymous chat room,one-on-one chat,someone to talk to,lonely at night,social battery,low-pressure chat",
     "ogAlt": "LowBatteryTown: a deep-blue night town with street lamps and an expressive animated battery"
   },
   "brand": {
@@ -1106,6 +1106,99 @@
             "p": [
               "If loneliness has lasted a long time, or you cannot eat or sleep, or feel you cannot go on, talk to a doctor or a mental health professional. You can also find a helpline where you are at findahelpline.com.",
               "The town is not counselling or an emergency service. If you are in immediate danger, call your local emergency number."
+            ]
+          }
+        ]
+      },
+      "talk-to-stranger-online": {
+        "nav": "Talk to a stranger online",
+        "title": "Talk to a Stranger Online: Free Anonymous Chat, No Sign-up",
+        "description": "Want to talk to a stranger online without an account? How free anonymous chat works, how to start, and how to stay safe while chatting with strangers.",
+        "intro": "Sometimes the easiest person to talk to is someone you will never meet again: no history, no expectations, and nothing to keep up afterwards. If you want to talk to a stranger online, this guide explains how anonymous chat works, how to start a conversation, and how to keep it safe.",
+        "sections": [
+          {
+            "h": "Why talk to a stranger online?",
+            "li": [
+              "You can say how your day really went, without worrying the other person.",
+              "There is no profile to maintain and no relationship to keep up afterwards.",
+              "A short chat can be enough company on a quiet evening, then it simply ends.",
+              "It is a low-pressure way to practise small talk when your social battery is low."
+            ]
+          },
+          {
+            "h": "How to start a conversation with a stranger",
+            "p": [
+              "Keep the first message small and easy to answer: what they ate today, what the weather is doing where they are, or what they are listening to. A question with a short answer invites a reply; a long story about yourself can wait.",
+              "Match the other person's pace. Short replies usually mean low battery, not rudeness. If the chat is not clicking, it is fine to say good night and leave — that is part of how anonymous chat is meant to work."
+            ]
+          },
+          {
+            "h": "Chat with strangers free, with no sign-up, at LowBatteryTown",
+            "p": [
+              "LowBatteryTown is free, one-on-one anonymous text chat with real people, and there is no sign-up: pick a nickname, say how much social battery you have left, and confirm you are 18 or older. The beta is for adults aged 18+ only.",
+              "A match needs another real person to be waiting, so it may not be instant. Once paired, you chat for 7 minutes first and continue only if you both choose to extend. There is no friend list and no way to find the same person again after the chat ends."
+            ]
+          },
+          {
+            "h": "Staying safe while chatting with strangers",
+            "li": [
+              "Never share your real name, address, workplace, phone number or social accounts. In the town, links, e-mail addresses, @handles and phone numbers are hidden automatically.",
+              "Anonymous does not mean identity-verified: a nickname is not proof of who someone is or how old they are.",
+              "Leave or report any chat that makes you uncomfortable. Reporting ends the conversation and keeps evidence for safety review.",
+              "A website cannot prevent screenshots, so only write what you would be comfortable seeing again."
+            ]
+          },
+          {
+            "h": "When a stranger is not the right person to talk to",
+            "p": [
+              "Anonymous chat is company, not counselling or emergency help. If you feel you cannot go on, or you are thinking about harming yourself, find a helpline where you are at findahelpline.com, or talk to a doctor or mental health professional.",
+              "If you are in immediate danger, call your local emergency number. The town will still be here on an ordinary quiet night."
+            ]
+          }
+        ]
+      },
+      "lonely-at-night": {
+        "nav": "Lonely at night",
+        "title": "Lonely at Night and Want to Talk to Someone? A Few Options",
+        "description": "Loneliness often feels heavier at night. Gentle things to try when you are lonely at night and want to talk to someone, plus who to reach if it feels too heavy.",
+        "intro": "The day can be full and still end with a quiet room that feels too quiet. If you feel lonely at night and want to talk to someone, you are not the only one awake with that feeling. Here are a few gentle options for tonight, and a note on when to reach for more support.",
+        "sections": [
+          {
+            "h": "Why loneliness feels heavier at night",
+            "p": [
+              "At night there are fewer distractions, friends are asleep, and the next day is still far away. A feeling that was manageable at noon can grow louder in a quiet room, especially after a long or draining day.",
+              "That does not mean anything is wrong with you. It usually just means you could use a little company, at a pace that does not ask much of you."
+            ]
+          },
+          {
+            "h": "Small things that can help tonight",
+            "li": [
+              "Make something warm to drink and sit somewhere comfortable, rather than scrolling in bed.",
+              "Put on a familiar voice: a podcast, a radio station, or music you know well.",
+              "Write a few lines about the day. Getting it out of your head can make the room feel less empty.",
+              "Send one short message to someone you trust. It does not need to be a big conversation."
+            ]
+          },
+          {
+            "h": "Talk to someone tonight, without signing up",
+            "p": [
+              "If the people you know are asleep, a short anonymous chat with a real person is another option. LowBatteryTown is free, one-on-one anonymous text chat with no sign-up; the beta is for people aged 18 or older. You choose a nickname and how much social battery you have left, so the other person knows your pace.",
+              "A chat starts at 7 minutes and continues only if you both extend, and you can say good night and leave at any time. A match needs another real person to be waiting, so it may not be instant, and the town cannot promise you will click — but sometimes seven quiet minutes is exactly the right size."
+            ]
+          },
+          {
+            "h": "Winding down afterwards",
+            "li": [
+              "Dim the lights and put the phone down a little before you want to sleep.",
+              "Keep the room cool and the bed for sleeping, so your body gets the hint.",
+              "If sleep still does not come, rest is still rest. Tomorrow's battery starts charging tonight."
+            ]
+          },
+          {
+            "h": "When the night feels too heavy",
+            "p": [
+              "If loneliness has lasted for weeks, or you cannot eat or sleep, or you feel you cannot go on, please talk to a doctor or a mental health professional. You can find a helpline where you are at findahelpline.com.",
+              "LowBatteryTown is not counselling or an emergency service. If you are in immediate danger, call your local emergency number."
             ]
           }
         ]

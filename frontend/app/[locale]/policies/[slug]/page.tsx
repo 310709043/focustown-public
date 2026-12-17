@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PolicyPage } from "@/components/lbt/PolicyPage";
 import { routing } from "@/i18n/routing";
 import { isPolicySlug, POLICY_SLUGS } from "@/lib/lbt/legal";
-import { BRAND } from "@/lib/lbt/site";
+import { BRAND, X_DEFAULT_LOCALE } from "@/lib/lbt/site";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       canonical: path,
       languages: {
         ...Object.fromEntries(routing.locales.map((l) => [l, `/${l}/policies/${slug}`])),
-        "x-default": `/${routing.defaultLocale}/policies/${slug}`,
+        "x-default": `/${X_DEFAULT_LOCALE}/policies/${slug}`,
       },
     },
     // Restated in full: Next replaces, not merges, the layout's openGraph.
