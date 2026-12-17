@@ -8,7 +8,7 @@ LowBatteryTown offers short anonymous conversations, not persistent dating profi
 | 匿名交友、免費線上交友、聊天交友 | `/zh-TW/guide/anonymous-dating` | How to start a conversation, opening examples, privacy and the inability to find the same partner later |
 | 交友軟體、交友網站、交友軟體與匿名聊天 | `/zh-TW/guide/dating-app-or-chat` | Profiles versus brief conversations, ongoing contact, free features and service limits |
 | 約砲、打砲與匿名交友的差別 | The comparison guide above | A visible section explaining that 18+ is not consent and the town does not arrange sexual encounters; no promise of a hookup or date |
-| WooTalk 類似網站 | `/zh-TW/guide/wootalk-alternative` | Existing independent-service explanation |
+| 匿名聊天替代、匿名聊天室替代選擇 | `/zh-TW/guide/anonymous-chat-alternative` | How the town differs from a typical anonymous chat room (social battery, 7-minute window) |
 
 Each new article has an equivalent `/en/guide/...` page. The existing renderer provides unique title/description, self-canonical, reciprocal language alternatives, Article and BreadcrumbList JSON-LD, indexable server HTML, and links to the guide and other articles. The article registry adds all four URLs to the sitemap and guide navigation. The public guide FAQ now explains the distinction from dating apps. `llms.txt` links to the guides, but is not claimed to improve Google rankings.
 

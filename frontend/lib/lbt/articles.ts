@@ -8,7 +8,7 @@ export const ARTICLES = [
   { slug: "social-battery", published: "2026-10-05", updated: "2026-10-05" },
   { slug: "cant-sleep", published: "2026-10-05", updated: "2026-10-05" },
   { slug: "anonymous-chat-safety", published: "2026-10-05", updated: "2026-10-05" },
-  { slug: "wootalk-alternative", published: "2026-10-06", updated: "2026-11-20" },
+  { slug: "anonymous-chat-alternative", published: "2026-10-06", updated: "2026-12-18" },
   { slug: "anonymous-dating", published: "2026-10-16", updated: "2026-10-16" },
   { slug: "dating-app-or-chat", published: "2026-10-16", updated: "2026-10-16" },
   { slug: "chat-topics", published: "2026-11-19", updated: "2026-11-19" },

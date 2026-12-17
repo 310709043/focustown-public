@@ -21,7 +21,7 @@ describe("lbtClientMessages", () => {
   test("drops the article bodies, the policy sections and the guide answers", () => {
     const { items: _items, ...labels } = en.articles;
     expect(picked.lbt.articles).toEqual(labels);
-    expect(labels).toHaveProperty("wootalkLink");
+    expect(labels).toHaveProperty("alternativeLink");
     expect(picked.lbt.policy).toEqual({ nav: en.policy.nav });
     expect(picked.lbt.guide).toEqual({ nav: en.guide.nav });
   });
