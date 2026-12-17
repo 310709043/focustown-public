@@ -55,7 +55,7 @@ configuration is managed by this frontend workflow.
 ## Search visibility
 
 The indexable pages are the bilingual home, `/[locale]/guide`, its articles
-(including `/[locale]/guide/wootalk-alternative`), and the three LowBatteryTown
+(including `/[locale]/guide/anonymous-chat-alternative`), and the three LowBatteryTown
 policies. Demo and legacy routes keep `noindex`; private chats
 are never published as search content. The guide is server-rendered and linked
 from the home footer, with localized canonical, hreflang and sharing metadata.

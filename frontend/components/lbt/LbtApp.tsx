@@ -181,7 +181,7 @@ export function LbtApp({ fontClassName = "", mode = "live", android = false, cre
             {!android ? <Link href="/guide">{t("guide.nav")}</Link> : null}
             {!android && mode === "live" && view === "home" ? (
               <>
-                <Link href="/guide/wootalk-alternative" prefetch={false}>{t("articles.wootalkLink")}</Link>
+                <Link href="/guide/anonymous-chat-alternative" prefetch={false}>{t("articles.alternativeLink")}</Link>
                 <Link href="/collaborate">{t("collaboration.nav")}</Link>
               </>
             ) : null}

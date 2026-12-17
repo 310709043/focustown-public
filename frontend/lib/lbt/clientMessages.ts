@@ -8,7 +8,7 @@ import type { AbstractIntlMessages } from "next-intl";
  * the article bodies (`articles.items`) and the policy sections. Leaving those and the legacy
  * Focus Town bundles out keeps them from being serialised into every
  * page's HTML (about two thirds of it before this). `policy.nav`,
- * `guide.nav` and the short `articles` labels (e.g. `articles.wootalkLink`)
+ * `guide.nav` and the short `articles` labels (e.g. `articles.alternativeLink`)
  * stay because the footer links use them. The legacy layout
  * provides the full set to its own pages.
  */

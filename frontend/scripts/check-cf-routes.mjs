@@ -12,7 +12,7 @@ for (let attempt = 0; attempt < 60; attempt++) {
 }
 if (!sitemap) throw new Error("Worker preview did not start or serve its sitemap");
 const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
-if (!paths.includes("/zh-TW/guide/wootalk-alternative")) throw new Error("New guide missing from sitemap");
+if (!paths.includes("/zh-TW/guide/anonymous-chat-alternative")) throw new Error("New guide missing from sitemap");
 for (const path of paths) {
   const response = await fetch(`${preview}${path}`, { signal: AbortSignal.timeout(10000) });
   if (response.status !== 200) throw new Error(`${path}: HTTP ${response.status}`);

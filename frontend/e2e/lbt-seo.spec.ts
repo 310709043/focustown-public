@@ -120,22 +120,21 @@ for (const locale of ["zh-TW", "en"]) {
     }
   });
 
-  test(`${locale}: WooTalk guide is discoverable and clearly independent`, async ({ page, request }) => {
-    const path = `/${locale}/guide/wootalk-alternative`;
+  test(`${locale}: anonymous-chat-alternative guide is discoverable and truthful`, async ({ page, request }) => {
+    const path = `/${locale}/guide/anonymous-chat-alternative`;
     const response = await request.get(path);
     expect(response.ok()).toBeTruthy();
     const html = await response.text();
-    expect(html).toContain("WooTalk");
-    expect(html).toContain(locale === "zh-TW" ? "無合作、隸屬或官方關係" : "is not affiliated with");
+    expect(html).toContain(locale === "zh-TW" ? "匿名聊天替代選擇" : "anonymous chat alternative");
+    expect(html).toContain("findahelpline.com");
     await page.goto(path);
     await expect(page.locator("main h1")).toHaveCount(1);
-    await expect(page.locator("main h1")).toContainText("WooTalk");
+    await expect(page.locator("main h1")).toContainText(locale === "zh-TW" ? "匿名聊天替代選擇" : "anonymous chat alternative");
     await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${origin}${path}`);
     for (const language of ["zh-TW", "en"]) {
-      await expect(page.locator(`link[hreflang="${language}"]`)).toHaveAttribute("href", `${origin}/${language}/guide/wootalk-alternative`);
+      await expect(page.locator(`link[hreflang="${language}"]`)).toHaveAttribute("href", `${origin}/${language}/guide/anonymous-chat-alternative`);
     }
-    await expect(page.locator('main a[href="https://wootalk.today/"]')).toHaveCount(1);
     await expect(page.locator("main")).toContainText("180");
     await expect(page.locator("main")).not.toContainText("{reportDays}");
     const scripts = await page.locator('script[type="application/ld+json"]').allTextContents();
@@ -144,7 +143,7 @@ for (const locale of ["zh-TW", "en"]) {
     expect(article.mainEntityOfPage).toBe(`${origin}${path}`);
     expect(article.headline).toBe(await page.locator("main h1").textContent());
     const alternateLocale = locale === "en" ? "zh-TW" : "en";
-    const alternatePath = `/${alternateLocale}/guide/wootalk-alternative`;
+    const alternatePath = `/${alternateLocale}/guide/anonymous-chat-alternative`;
     const alternate = page.locator(`header a[hreflang="${alternateLocale}"]`);
     await expect(alternate).toHaveAttribute("href", alternatePath);
     await alternate.click();
@@ -178,7 +177,7 @@ test("home links to the guide and demo stays out of search", async ({ page, requ
   expect(xml).toContain(`${origin}/zh-TW/guide`);
   expect(xml).toContain(`${origin}/en/guide`);
   expect(xml).toContain(`${origin}/zh-TW/guide/cant-sleep`);
-  for (const locale of ["zh-TW", "en"]) expect(xml).toContain(`${origin}/${locale}/guide/wootalk-alternative`);
+  for (const locale of ["zh-TW", "en"]) expect(xml).toContain(`${origin}/${locale}/guide/anonymous-chat-alternative`);
   expect(xml).not.toContain("/demo");
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).not.toContain("Disallow: /_next/");
