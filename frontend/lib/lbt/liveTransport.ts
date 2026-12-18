@@ -357,8 +357,8 @@ export function createLiveTransport(options: LiveTransportOptions): LbtTransport
       };
     },
     join(request: JoinRequest) {
-      const { nickname, energy, preference, adult } = request;
-      send({ type: "join", profile: { nickname, energy, preference }, adult }, { queue: true });
+      const { nickname, energy, preference, adult, source } = request;
+      send({ type: "join", profile: { nickname, energy, preference }, adult, source }, { queue: true });
     },
     cancel: () => send({ type: "cancel" }, { queue: true }),
     answerCompanion: (id, accept) => send({ type: "companion_answer", id, accept }, { queue: false }),

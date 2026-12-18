@@ -233,18 +233,31 @@ function feedbackCard(f) {
 
 function trendsSection(items) {
   const max = Math.max(1, ...items.map((d) => d.conversations));
-  const total = items.reduce((t, d) => ({ c: t.c + d.conversations, r: t.r + d.reports, f: t.f + d.feedback }), { c: 0, r: 0, f: 0 });
+  const sum = (key) => items.reduce((t, d) => t + (d[key] || 0), 0);
   const bars = el("div", {class:"trend-bars", "aria-hidden":"true"});
   for (const d of items) {
     bars.append(el("div", {class:"trend-bar", style:"height:" + Math.max(3, Math.round((d.conversations / max) * 100)) + "%",
-      title: d.date.slice(5) + "：對話 " + d.conversations + "　檢舉 " + d.reports + "　意見 " + d.feedback}));
+      title: d.date.slice(5) + "：進站 " + d.enters + "　等待 " + d.queueStarts +
+        "　配到 " + (d.matchesRegular + d.matchesCompanion) + "（陪聊 " + d.matchesCompanion + "）" +
+        "　放棄等待 " + d.waitAbandons + "　聊滿 7 分鐘 " + d.chats7min +
+        "　雙方延長 " + d.extensionsBoth + "　再配 " + d.rematches +
+        "　對話 " + d.conversations + "　檢舉 " + d.reports + "　意見 " + d.feedback}));
   }
   return el("section", {"aria-label":"使用趨勢"},
     el("h2", {text:"使用趨勢（近 30 天 · UTC）"}),
     el("div", {class:"stats"},
-      stat("30 天對話", total.c), stat("30 天檢舉", total.r, total.r > 0), stat("30 天意見", total.f)),
+      stat("30 天對話", sum("conversations")), stat("30 天檢舉", sum("reports"), sum("reports") > 0), stat("30 天意見", sum("feedback"))),
     el("div", {class:"trend-chart"}, bars),
-    el("p", {class:"meta", text:"每一長條是一天的對話數（滑過看當日檢舉／意見）。"}));
+    el("p", {class:"meta", text:"每一長條是一天的對話數（滑過看當日漏斗：進站／等待／配到／放棄／聊滿／延長／再配）。"}),
+    el("h3", {text:"漏斗（近 30 天總數，只記次數不記是誰）"}),
+    el("div", {class:"stats"},
+      stat("按下走進小鎮", sum("enters")), stat("開始等待", sum("queueStarts")),
+      stat("配到一般使用者", sum("matchesRegular")), stat("配到陪聊", sum("matchesCompanion")),
+      stat("等待放棄", sum("waitAbandons")),
+      stat("放棄 <30 秒", sum("waitAbandonLt30")), stat("放棄 30–60 秒", sum("waitAbandon30To60")),
+      stat("放棄 1–3 分鐘", sum("waitAbandon60To180")), stat("放棄 >3 分鐘", sum("waitAbandonGt180")),
+      stat("聊滿 7 分鐘", sum("chats7min")), stat("雙方延長", sum("extensionsBoth")),
+      stat("結束後再配", sum("rematches"))));
 }
 
 let topicDraft = "";

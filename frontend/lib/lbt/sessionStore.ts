@@ -83,7 +83,7 @@ interface LbtActions {
   setPreference: (preference: Preference) => void;
   setAdult: (adult: boolean) => void;
   setTown: (town: TownStatus | null) => void;
-  startWaiting: (nickname: string) => void;
+  startWaiting: (nickname: string, source?: "enter" | "rematch") => void;
   cancelWaiting: () => void;
   again: () => void;
   goHome: () => void;
@@ -319,7 +319,7 @@ export const useLbtStore = create<LbtState>()((set, get) => {
           // flaky connection doesn't quietly cost the visitor their spot.
           // If we can't (no nickname, town closed, not adult), send home.
           if (state.nickname && state.adult && !(state.town && !state.town.open)) {
-            transport?.join({ nickname: state.nickname, energy: state.energy, preference: state.preference, adult: state.adult });
+            transport?.join({ nickname: state.nickname, energy: state.energy, preference: state.preference, adult: state.adult, source: "reconnect" });
           } else {
             set({ view: "home", waitingSince: null, companionInvitation: null, notice: "wait_interrupted" });
           }
@@ -352,7 +352,7 @@ export const useLbtStore = create<LbtState>()((set, get) => {
     setAdult: (adult) => set({ adult, notice: get().notice === "age_required" ? null : get().notice }),
     setTown: (town) => set({ town }),
 
-    startWaiting(nickname) {
+    startWaiting(nickname, source = "enter") {
       const state = get();
       if (!state.adult) {
         set({ notice: "age_required" });
@@ -383,6 +383,7 @@ export const useLbtStore = create<LbtState>()((set, get) => {
         energy: state.energy,
         preference: state.preference,
         adult: state.adult,
+        source,
       });
     },
 
@@ -411,7 +412,7 @@ export const useLbtStore = create<LbtState>()((set, get) => {
     },
 
     again() {
-      get().startWaiting(get().nickname);
+      get().startWaiting(get().nickname, "rematch");
     },
 
     goHome() {

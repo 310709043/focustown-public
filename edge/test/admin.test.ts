@@ -98,7 +98,11 @@ describe("trends API", () => {
     // A day in the window that no other test touches (they use today / 2020),
     // so the merged counts are deterministic even with shared storage.
     const day = new Date(Date.now() - 5 * 86_400_000).toISOString().slice(0, 10);
-    await env.DB.prepare(`INSERT INTO lbt_daily_stats (date, conversations) VALUES (?, 4)`).bind(day).run();
+    await env.DB.prepare(
+      `INSERT INTO lbt_daily_stats (date, conversations, enters, queue_starts, matches_regular,
+         matches_companion, wait_abandons, wait_abandon_30_60, chats_7min, extensions_both, rematches)
+       VALUES (?, 4, 9, 8, 3, 1, 2, 2, 3, 1, 1)`,
+    ).bind(day).run();
     await env.DB.prepare(
       `INSERT INTO lbt_reports (id, conversation_id, reporter_guest_id, reported_guest_id, reason, transcript,
          reporter_profile, reported_profile, status, created_at)
@@ -106,8 +110,12 @@ describe("trends API", () => {
     ).bind(`${day}T12:00:00.000Z`).run();
 
     const res = await SELF.fetch(`${BASE}/api/v1/admin/lbt/trends?days=30`, { headers: AUTH });
-    const body = (await res.json()) as { items: { date: string; conversations: number; reports: number; feedback: number }[] };
+    const body = (await res.json()) as { items: Record<string, number | string>[] };
     expect([res.status, body.items.length]).toEqual([200, 30]);
-    expect(body.items.find((d) => d.date === day)).toEqual({ date: day, conversations: 4, reports: 1, feedback: 0 });
+    expect(body.items.find((d) => d.date === day)).toEqual({
+      date: day, conversations: 4, enters: 9, queueStarts: 8, matchesRegular: 3, matchesCompanion: 1,
+      waitAbandons: 2, waitAbandonLt30: 0, waitAbandon30To60: 2, waitAbandon60To180: 0,
+      waitAbandonGt180: 0, chats7min: 3, extensionsBoth: 1, rematches: 1, reports: 1, feedback: 0,
+    });
   });
 });

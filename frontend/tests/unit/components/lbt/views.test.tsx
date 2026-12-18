@@ -98,7 +98,7 @@ describe("HomeView", () => {
 
     expect(transport.calls[0]).toEqual({
       op: "join",
-      arg: { nickname: "lbt.home.nickname.default", energy: 1, preference: "casual", adult: true },
+      arg: { nickname: "lbt.home.nickname.default", energy: 1, preference: "casual", adult: true, source: "enter" },
     });
   });
 
