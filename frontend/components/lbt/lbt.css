@@ -3638,13 +3638,28 @@ html[data-lbt-time="night"] .lbt .carrier-neon {
   94% { opacity: 1; }
   97%, 100% { opacity: 0.1; }
 }
+/* Confirmation pill under the stage top line, centred so it never sits
+   on the appearance / scene controls in the top-right corner. */
 .lbt .sky-taken {
   position: absolute;
-  right: 4%;
-  top: 4%;
+  left: 50%;
+  top: 86px;
+  transform: translateX(-50%);
+  z-index: 3;
+  max-width: min(88%, 520px);
   margin: 0;
-  font-size: 12px;
+  padding: 7px 16px;
+  border: 1px solid rgba(248, 215, 121, 0.35);
+  border-radius: 999px;
+  background: rgba(18, 26, 44, 0.78);
+  font-size: 12.5px;
+  line-height: 1.5;
+  text-align: center;
   color: var(--lamp);
+  pointer-events: none;
+}
+.lbt .sky-taken:empty {
+  display: none;
 }
 
 /* phones: the street is hidden, so the topic is one line under the subtitle */
