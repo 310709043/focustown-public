@@ -56,9 +56,12 @@ interface GaitSpec {
   off: Record<Leg, number>;
 }
 
+/* Periods grew with CAT_SCALE (0.82 → 1.07, 2026-12-18) so the bigger cat
+ * keeps the same speed along the street: longer strides, slower steps,
+ * planted paws still never slide. */
 export const GAITS: Record<Gait, GaitSpec> = {
-  walk: { stride: 20, duty: 0.62, period: 1.05, lift: 4.4, bob: 0.9, off: { lh: 0, lf: 0.25, rh: 0.5, rf: 0.75 } },
-  trot: { stride: 30, duty: 0.4, period: 0.52, lift: 7, bob: 1.7, off: { lh: 0, rf: 0.02, rh: 0.5, lf: 0.52 } },
+  walk: { stride: 20, duty: 0.62, period: 1.37, lift: 4.4, bob: 0.9, off: { lh: 0, lf: 0.25, rh: 0.5, rf: 0.75 } },
+  trot: { stride: 30, duty: 0.4, period: 0.68, lift: 7, bob: 1.7, off: { lh: 0, rf: 0.02, rh: 0.5, lf: 0.52 } },
 };
 
 /** Speed of a gait in cat units per second. */
