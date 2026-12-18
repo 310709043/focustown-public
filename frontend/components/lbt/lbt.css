@@ -188,14 +188,43 @@
     linear-gradient(155deg, #1c2944 0%, #172238 65%, #151e33 100%);
   overflow: hidden;
 }
+/* Two zones, not three rivals on one line: the eyebrow and the lamp
+   coordinate stack on the left as one quiet meta block, the appearance /
+   scene controls sit as one group on the right and never shrink (CJK
+   labels would otherwise break character by character). */
 .lbt .stage-topline {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 20px;
+  row-gap: 5px;
   align-items: center;
-  gap: 12px;
   color: var(--subtle);
   position: relative;
   z-index: 2;
+}
+.lbt .stage-topline .eyebrow {
+  grid-column: 1;
+  min-width: 0;
+  line-height: 1.55;
+  letter-spacing: 0.14em;
+  text-wrap: balance;
+}
+.lbt .stage-topline .stage-coordinate {
+  grid-column: 1;
+  white-space: nowrap;
+}
+.lbt .stage-topline .stage-controls {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  justify-self: end;
+}
+@media (max-width: 1240px) {
+  .lbt .stage-topline {
+    column-gap: 14px;
+  }
+  .lbt .stage-topline .eyebrow {
+    letter-spacing: 0.1em;
+  }
 }
 .lbt .eyebrow,
 .lbt .small-label,
@@ -3157,6 +3186,17 @@ html[data-lbt-time="night"] .lbt .sky-star.s11 { animation-delay: -4.5s; animati
 html[data-lbt-time="night"] .lbt .sky-moon-glow {
   animation: lbt-moon-glow 9s ease-in-out infinite;
 }
+/* On the home stage the moon hangs below the top line, clear of the
+   appearance / scene controls in the top-right corner. */
+.lbt .home-grid > .main-stage .sky-moon,
+html[data-lbt-time] .lbt .home-grid > .main-stage .sky-moon {
+  top: max(96px, 24%);
+  right: 9%;
+}
+.lbt .home-grid > .main-stage .sky-moon-glow {
+  top: calc(max(96px, 24%) - 28px);
+  right: calc(9% - 28px);
+}
 @keyframes lbt-moon-glow {
   0%, 100% { opacity: 0.55; transform: scale(0.94); }
   50% { opacity: 1; transform: scale(1.06); }
@@ -3686,7 +3726,9 @@ html[data-lbt-time="night"] .lbt .carrier-neon {
     height: 22px;
   }
   .lbt .sky-moon,
-  html[data-lbt-time] .lbt .sky-moon {
+  html[data-lbt-time] .lbt .sky-moon,
+  .lbt .home-grid > .main-stage .sky-moon,
+  html[data-lbt-time] .lbt .home-grid > .main-stage .sky-moon {
     top: 10px;
     right: 12px;
     width: 24px;
@@ -4874,21 +4916,27 @@ html[data-lbt-time="dawn"] .lbt .koi-tint { background: rgba(206, 198, 240, 0.28
 }
 .lbt .stage-scene {
   display: inline-flex;
+  flex: none;
   gap: 2px;
-  padding: 2px;
+  padding: 3px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: rgba(12, 18, 30, 0.35);
 }
 .lbt .stage-scene button {
-  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 6px 14px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
+  white-space: nowrap;
   cursor: pointer;
 }
 .lbt .stage-scene button.is-on {
@@ -4901,11 +4949,14 @@ html[data-lbt-time="dawn"] .lbt .koi-tint { background: rgba(206, 198, 240, 0.28
 .lbt .stage-scene.is-locked a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  padding: 3px 10px;
+  min-height: 38px;
+  padding: 6px 14px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
+  white-space: nowrap;
 }
 .lbt .stage-scene.is-locked > span.is-on {
   background: var(--lamp);
@@ -6639,8 +6690,9 @@ html[data-lbt-theme="pixel"] .lbt :is(.waiting-card, .end-card) {
 /* ---- 外觀 menu (LooksMenu.tsx): switch owned looks ---- */
 .lbt .stage-controls {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 .lbt .looks-menu {
   position: relative;
@@ -6652,7 +6704,8 @@ html[data-lbt-theme="pixel"] .lbt :is(.waiting-card, .end-card) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  min-height: 40px;
+  padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--pill-line);
   color: var(--hero-soft);
