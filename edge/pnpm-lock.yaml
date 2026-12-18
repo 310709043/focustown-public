@@ -7,6 +7,7 @@ settings:
 overrides:
   sharp: ^0.35.5
   undici@^7: ^7.30.1
+  ws@^8: ^8.23.0
   zod@^4: ^4.6.6
 
 importers:
@@ -38,7 +39,7 @@ importers:
         specifier: ^4.147.0
         version: 4.147.0(@cloudflare/workers-types@5.20261113.1)
       ws:
-        specifier: ^8.22.1
+        specifier: ^8.23.0
         version: 8.23.0
 
 packages:
@@ -67,6 +68,7 @@ packages:
 
   '@cloudflare/vitest-pool-workers@0.22.0':
     resolution: {integrity: sha512-OJv/qikkOgxnKxJ5xrLS7zuOLZhc/6iziU+llqZm4tiQf2CJUYwlMuXN68VaWIQebORd1AUx4w6A0oy8XRbuaQ==}
+    deprecated: '@cloudflare/vitest-pool-workers has been renamed to @cloudflare/vitest-plugin. This package will not receive future updates.'
     peerDependencies:
       '@vitest/runner': ^4.1.0
       '@vitest/snapshot': ^4.1.0
@@ -1104,18 +1106,6 @@ packages:
       '@cloudflare/workers-types':
         optional: true
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
   ws@8.23.0:
     resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
     engines: {node: '>=10.0.0'}
@@ -1736,7 +1726,7 @@ snapshots:
       sharp: 0.35.5
       undici: 7.30.1
       workerd: 1.20260815.1
-      ws: 8.21.0
+      ws: 8.23.0
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -1749,7 +1739,7 @@ snapshots:
       sharp: 0.35.5
       undici: 7.30.1
       workerd: 1.20261001.1
-      ws: 8.21.0
+      ws: 8.23.0
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -1975,8 +1965,6 @@ snapshots:
       - '@types/node'
       - bufferutil
       - utf-8-validate
-
-  ws@8.21.0: {}
 
   ws@8.23.0: {}
 
