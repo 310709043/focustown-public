@@ -46,8 +46,9 @@ export const GROUND_Y = 197;
 /** Clear of the stage's rounded corners. */
 export const WALK_MIN = 90;
 export const WALK_MAX = 1110;
-/** Street units per cat unit: a small cat, about 48 street units tall. */
-export const CAT_SCALE = 0.82;
+/** Street units per cat unit: about 63 street units tall (owner asked for a
+ * bigger cat, 2026-12-18; was 0.82 / ~48 tall). */
+export const CAT_SCALE = 1.07;
 const BLEND_S = 0.38;
 
 export function createSim(rng: () => number = Math.random, x = 480): Sim {
@@ -138,7 +139,8 @@ function chooseNext(sim: Sim, world: CatWorld): Act {
     return idle(sim, world);
   }
   // after dark it lingers in the lamp's light: often another rest before it wanders off
-  if (world.time === "night" && atLamp(sim, world) && sim.rng() < 0.6) return idle(sim, world);
+  // (0.6 → 0.75 with the bigger cat, so its night-at-the-lamp share holds)
+  if (world.time === "night" && atLamp(sim, world) && sim.rng() < 0.75) return idle(sim, world);
   sim.lastMove = true;
   const trot = world.time !== "night" && sim.rng() < 0.16;
   return moveTo(sim, pickTarget(sim, world), trot ? "trot" : "walk");
