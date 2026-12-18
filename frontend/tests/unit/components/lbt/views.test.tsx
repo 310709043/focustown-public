@@ -398,6 +398,50 @@ describe("LbtApp", () => {
     });
   });
 
+  test("support lives on the home card, not the home header; other screens keep the header pill", () => {
+    detach();
+    const app = new FakeTransport();
+    render(<LbtApp createTransport={() => app} />);
+    transport = app;
+
+    // Home: the side card is the one support entry, no header pill.
+    expect(document.querySelector(".topbar .support-pill")).toBeNull();
+    expect(document.querySelector(".support-card .support-link")).not.toBeNull();
+
+    act(() => {
+      store().setAdult(true);
+      store().startWaiting("小橘");
+    });
+    expect(document.querySelector(".topbar .support-pill")).not.toBeNull();
+
+    emit(matched());
+    expect(document.querySelector(".topbar .support-pill")).not.toBeNull();
+
+    emit({ type: "ended", reason: "partner_left" });
+    expect(document.querySelector(".topbar .support-pill")).not.toBeNull();
+    expect(document.querySelector(".end-support-button")).not.toBeNull();
+
+    act(() => store().goHome());
+    expect(document.querySelector(".topbar .support-pill")).toBeNull();
+    expect(document.querySelector(".support-card .support-link")).not.toBeNull();
+  });
+
+  test("android never shows a support entry, on home or elsewhere", () => {
+    detach();
+    const app = new FakeTransport();
+    render(<LbtApp android createTransport={() => app} />);
+    transport = app;
+
+    expect(document.querySelector(".topbar .support-pill")).toBeNull();
+    expect(document.querySelector(".support-card")).toBeNull();
+
+    act(() => {
+      store().setAdult(true);
+      store().startWaiting("小橘");
+    });
+    expect(document.querySelector(".topbar .support-pill")).toBeNull();
+  });
+
   test("polls the transport for the head count", async () => {
     detach();
     const app = new FakeTransport();

@@ -139,7 +139,9 @@ export function LbtApp({ fontClassName = "", mode = "live", android = false, cre
             <Wordmark />
           </Link>
           <div className="topbar-actions">
-            {!android ? (
+            {/* Home already has the support card, so the header pill only
+                appears on the other screens (waiting, chat, end). */}
+            {!android && view !== "home" ? (
               <button
                 type="button"
                 className="prototype-pill support-pill"
