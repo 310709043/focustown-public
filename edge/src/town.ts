@@ -19,6 +19,7 @@ import {
   type Waiting,
 } from "./rules";
 import type { Conversation, Line, TownStore } from "./store";
+import type { FunnelEvent } from "./dailyStats";
 import { avatarPair } from "./avatars";
 import { COMPANION_ID, COMPANION_PROFILE, companionProfile, publicProfile, INVITE_MS, type CompanionInvite } from "./companion";
 import { JOJO_PROFILE, JOJO_WAIT_MS, declaresMinor, isJojo, jojoId, type JojoReply } from "./jojo";
@@ -75,8 +76,11 @@ export interface TownDeps {
   saveReport?: (record: ReportRecord) => Promise<void>;
   config: TownConfig;
   suspendedUntil?: (guestId: string) => number | null;
-  /** Bump the daily usage trend when a conversation starts (admin-only metric). */
-  onConversationStarted?: (now: number) => Promise<void>;
+  /**
+   * Bump one aggregate daily funnel counter (admin-only metric; counts
+   * only, never who or what was said). `waitedMs` is set for wait_abandon.
+   */
+  onFunnel?: (event: FunnelEvent, now: number, waitedMs?: number) => Promise<void>;
   /** "Someone is waiting" to the owner's phone (battery, intent and wait only). */
   onLonelyWaiter?: (alert: { energy: number; preference: Preference; waitedMs: number }) => Promise<void>;
   jojoReply?: JojoReply;
@@ -165,29 +169,65 @@ export class Town {
    *  in the sweep only if they don't come back within offlineAfter. */
   async disconnect(guestId: string) {
     await this.cancelCompanionFor(guestId, "disconnected");
-    await this.store.dequeue(guestId);
+    await this.abandonWait(guestId);
     await this.store.touchOnline(guestId, this.deps.now());
+  }
+
+  /**
+   * Leave the queue unmatched, counting the funnel abandon step with how
+   * long they waited. No-op when they were not waiting, so cancel /
+   * disconnect / sweep can all call it without double counting.
+   */
+  private async abandonWait(guestId: string) {
+    const waiting = (await this.store.listWaiting()).find((w) => w.guestId === guestId);
+    if (!waiting) return;
+    await this.store.dequeue(guestId);
+    const now = this.deps.now();
+    await this.deps.onFunnel?.("wait_abandon", now, Math.max(0, now - waiting.joinedAt));
   }
 
   // ── waiting room & pairing ─────────────────────────────────────────
 
-  async join(guestId: string, rawProfile: unknown, adult: boolean) {
+  /**
+   * `source` says which button brought them here, for the funnel counters:
+   * "enter" (走進小鎮 on the home form), "rematch" (再配一位 after a chat)
+   * or "reconnect" (the client re-enqueueing after a dropped connection).
+   * Anything else is treated as "enter" (older clients send no source).
+   */
+  async join(guestId: string, rawProfile: unknown, adult: boolean, source?: unknown) {
     if (guestId === COMPANION_ID) throw new InputError("admin_cannot_queue");
+    const now = this.deps.now();
+    const via = source === "rematch" || source === "reconnect" ? source : "enter";
+    // Count the press itself (even if the town then turns them away), at
+    // most once per few seconds per guest so a stuck button can't inflate
+    // the funnel. The dedupe counter is the usual abuse-limit store, never
+    // the stats table.
+    if (via !== "reconnect" && (await this.store.hit(`funnel:${via}:${guestId}`, 1, 5_000, now))) {
+      await this.deps.onFunnel?.(via, now);
+    }
     this.requireAllowed(guestId);
     if (adult !== true) throw new InputError("age_required");
-    const now = this.deps.now();
     if (!(await this.openNow(now))) throw new InputError("closed");
     const profile = parseProfile(rawProfile);
     if (await this.current(guestId)) throw new InputError("already_in_conversation");
     await this.store.touchOnline(guestId, now);
+    const already = (await this.store.listWaiting()).find((w) => w.guestId === guestId);
+    if (already) {
+      // A duplicate join (double tap, reconnect race) keeps the original
+      // place and wait start; it is not a new queue episode.
+      this.sendWaiting(already);
+      await this.pairWaiting();
+      return;
+    }
     await this.store.enqueue({ guestId, profile, joinedAt: now });
+    await this.deps.onFunnel?.("queue_start", now);
     this.sendWaiting({ guestId, profile, joinedAt: now });
     await this.pairWaiting();
   }
 
   async cancel(guestId: string) {
     await this.cancelCompanionFor(guestId, "cancelled");
-    await this.store.dequeue(guestId);
+    await this.abandonWait(guestId);
   }
 
   private sendWaiting(waiting: Waiting) {
@@ -335,7 +375,11 @@ export class Town {
       extensions: 0,
     };
     await this.store.saveConversation(c);
-    if (b.profile.role !== "ai") await this.deps.onConversationStarted?.(now);
+    if (b.profile.role !== "ai") {
+      const companion = a.guestId === COMPANION_ID || b.guestId === COMPANION_ID ||
+        a.profile.role === "admin" || b.profile.role === "admin";
+      await this.deps.onFunnel?.(companion ? "match_companion" : "match_regular", now);
+    }
     for (const g of [a.guestId, b.guestId]) this.deps.send(g, this.matchedFrame(c, g, now));
   }
 
@@ -421,6 +465,8 @@ export class Town {
         extensions: c.extensions + 1,
       };
       await this.store.saveConversation(updated);
+      if (!isJojo(partner)) await this.deps.onFunnel?.("extend_both", now);
+      await this.count7min(updated, now);
       for (const g of [guestId, partner]) this.deps.send(g, { type: "lbt.extended", ...this.timing(updated, now) });
       return;
     }
@@ -430,7 +476,7 @@ export class Town {
 
   async leave(guestId: string) {
     await this.cancelCompanionFor(guestId, "cancelled");
-    await this.store.dequeue(guestId);
+    await this.abandonWait(guestId);
     const c = await this.current(guestId);
     if (!c) return;
     await this.close(c, { [guestId]: "left", [partnerOf(c, guestId)]: "partner_left" });
@@ -496,6 +542,7 @@ export class Town {
     for (const id of await this.store.activeConversationIds()) {
       const c = await this.store.getConversation(id);
       if (!c) continue;
+      await this.count7min(c, now);
       if (c.profileB.role === "ai" && !this.deps.jojoReply) {
         await this.close(c, { [c.guestA]: "partner_disconnected" });
         continue;
@@ -520,7 +567,7 @@ export class Town {
     }
     for (const w of await this.store.listWaiting()) {
       const seen = await this.store.lastSeen(w.guestId);
-      if (seen === null || seen < cutoff) await this.store.dequeue(w.guestId);
+      if (seen === null || seen < cutoff) await this.abandonWait(w.guestId);
     }
     await this.store.pruneOnline(now - this.cfg.offlineAfterMs * 2);
     await this.store.pruneExpired(now);
@@ -583,7 +630,21 @@ export class Town {
     return c;
   }
 
+  /**
+   * Count the chats_7min funnel step the first time a human conversation
+   * is seen at or past its first window. The flag rides on the stored
+   * conversation, so sweep / extend / close can all call this safely.
+   */
+  private async count7min(c: Conversation, now: number) {
+    if (c.counted7min || c.profileA.role === "ai" || c.profileB.role === "ai") return;
+    if (now - c.startedAt < this.cfg.sessionMs) return;
+    c.counted7min = true;
+    await this.store.saveConversation(c);
+    await this.deps.onFunnel?.("chat_7min", now);
+  }
+
   private async close(c: Conversation, reasons: Record<string, string>) {
+    await this.count7min(c, this.deps.now());
     this.jojoRequests.get(c.id)?.abort();
     await this.store.closeConversation(c);
     for (const [g, reason] of Object.entries(reasons)) this.deps.send(g, { type: "lbt.ended", reason });

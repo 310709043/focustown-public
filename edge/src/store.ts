@@ -19,6 +19,8 @@ export interface Conversation {
   startedAt: number;
   endsAt: number;
   extensions: number;
+  /** Funnel counter guard: the chats_7min step is counted at most once. */
+  counted7min?: boolean;
 }
 
 export interface Line {

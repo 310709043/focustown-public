@@ -14,6 +14,8 @@ export interface JoinRequest {
   energy: Energy;
   preference: Preference;
   adult: boolean;
+  /** Which button brought them here, for aggregate funnel counters only. */
+  source?: "enter" | "rematch" | "reconnect";
 }
 
 /**

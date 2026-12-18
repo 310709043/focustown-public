@@ -12,7 +12,7 @@ const frames = (type: string) => sent.filter(s => s.guest === "g_a" && s.frame.t
 function build(enabled = true) {
   return new Town({ store, now: () => now, newId: () => crypto.randomUUID(), send: (guest, frame) => sent.push({ guest, frame }),
     config: DEFAULT_CONFIG, jojoReply: enabled ? reply : undefined,
-    saveReport: async r => { reports.push(r); }, onConversationStarted: async () => { starts++; } });
+    saveReport: async r => { reports.push(r); }, onFunnel: async (event) => { if (event.startsWith("match_")) starts++; } });
 }
 beforeEach(() => {
   now = Date.UTC(2026, 10, 5, 13); kv = new MemoryKV(); store = new TownStore(kv); sent = []; reports = []; starts = 0;

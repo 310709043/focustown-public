@@ -10,7 +10,7 @@ import { DurableObject } from "cloudflare:workers";
 import { type Env, IDLE_SWEEP_MS, LIMITS, SWEEP_MS, retentionDays, townConfig } from "./config";
 import { MAX_FRAME_BYTES } from "./security";
 import { saveReport } from "./reports";
-import { recordConversation } from "./dailyStats";
+import { recordFunnel } from "./dailyStats";
 import { alertsConfigured, sendOwnerAlert } from "./ownerAlert";
 import { activeSuspensions, moderateReport } from "./moderation";
 import { InputError } from "./rules";
@@ -51,7 +51,7 @@ export class TownObject extends DurableObject<Env> {
       config: townConfig(env),
       jojoReply: env.LBT_JOJO_ENABLED === "true" && env.AI ? createJojoReply(env.AI) : undefined,
       suspendedUntil: (guestId) => this.suspensions.get(guestId) ?? null,
-      onConversationStarted: (now) => recordConversation(env.DB, now),
+      onFunnel: (event, now, waitedMs) => recordFunnel(env.DB, event, now, waitedMs),
       onLonelyWaiter: alertsConfigured(env)
         ? async (alert) => {
             await sendOwnerAlert(env, alert);
@@ -252,7 +252,7 @@ export class TownObject extends DurableObject<Env> {
       case "heartbeat":
         return this.town.heartbeat(guestId);
       case "join":
-        return this.town.join(guestId, frame.profile, frame.adult === true);
+        return this.town.join(guestId, frame.profile, frame.adult === true, frame.source);
       case "cancel":
         return this.town.cancel(guestId);
       case "message":

@@ -106,7 +106,7 @@ describe("walking in", () => {
       view: "waiting",
       join: {
         op: "join",
-        arg: { nickname: "小橘", energy: 3, preference: "story", adult: true },
+        arg: { nickname: "小橘", energy: 3, preference: "story", adult: true, source: "enter" },
       },
     });
   });
@@ -489,7 +489,7 @@ describe("ending", () => {
     expect(transport.calls.filter((c) => c.op === "join").length).toBe(2);
     expect(transport.calls.at(-1)).toEqual({
       op: "join",
-      arg: { nickname: "小橘", energy: 2, preference: "listen", adult: true },
+      arg: { nickname: "小橘", energy: 2, preference: "listen", adult: true, source: "reconnect" },
     });
   });
 
@@ -524,7 +524,7 @@ describe("ending", () => {
 
     expect(transport.calls.at(-1)).toEqual({
       op: "join",
-      arg: expect.objectContaining({ nickname: "小橘" }),
+      arg: expect.objectContaining({ nickname: "小橘", source: "rematch" }),
     });
   });
 

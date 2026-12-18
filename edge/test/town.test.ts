@@ -22,6 +22,7 @@ let store: TownStore;
 let town: Town;
 let suspensions: Map<string, number>;
 let conversationStarts: number;
+let funnel: { event: string; waitedMs?: number }[];
 
 function build(config: TownConfig = CFG) {
   let seq = 0;
@@ -33,7 +34,10 @@ function build(config: TownConfig = CFG) {
     saveReport: async (r) => void reports.push(r),
     config,
     suspendedUntil: (id) => suspensions.get(id) ?? null,
-    onConversationStarted: async () => { conversationStarts += 1; },
+    onFunnel: async (event, _now, waitedMs) => {
+      funnel.push({ event, waitedMs });
+      if (event === "match_regular" || event === "match_companion") conversationStarts += 1;
+    },
   });
 }
 
@@ -42,6 +46,7 @@ beforeEach(() => {
   sent = [];
   reports = [];
   conversationStarts = 0;
+  funnel = [];
   suspensions = new Map();
   store = new TownStore(new MemoryKV());
   town = build();
@@ -576,6 +581,71 @@ describe("reviewed restrictions", () => {
     await town.pairWaiting();
     expect(await store.conversationIdOf("g_b")).toBeNull();
     expect((await store.listWaiting()).map(w=>w.guestId)).toEqual(["g_a"]);
+  });
+});
+
+
+describe("funnel counters", () => {
+  const events = () => funnel.map((f) => f.event);
+
+  test("enter, queue and a regular match are counted once each", async () => {
+    await pair();
+    expect(events()).toEqual(["enter", "queue_start", "enter", "queue_start", "match_regular"]);
+  });
+
+  test("a duplicate join is not a new enter or queue episode", async () => {
+    await town.join("g_a", LISTEN, true);
+    now += 10_000;
+    await town.join("g_a", LISTEN, true, "reconnect");
+    expect(events()).toEqual(["enter", "queue_start"]);
+    // The original wait start is kept.
+    expect((await store.listWaiting())[0]?.joinedAt).toBe(T0);
+  });
+
+  test("cancelling while waiting counts an abandon with the waited time", async () => {
+    await town.join("g_a", LISTEN, true);
+    now += 45_000;
+    await town.cancel("g_a");
+    await town.cancel("g_a"); // already gone: no double count
+    expect(funnel.filter((f) => f.event === "wait_abandon")).toEqual([
+      { event: "wait_abandon", waitedMs: 45_000 },
+    ]);
+  });
+
+  test("disconnecting while waiting counts an abandon", async () => {
+    await town.join("g_a", LISTEN, true);
+    now += 200_000;
+    await town.disconnect("g_a");
+    expect(funnel.filter((f) => f.event === "wait_abandon")).toEqual([
+      { event: "wait_abandon", waitedMs: 200_000 },
+    ]);
+  });
+
+  test("a full 7 minutes and a mutual extension are each counted once", async () => {
+    await pair();
+    now += CFG.sessionMs; // first window done
+    await town.extend("g_a");
+    await town.extend("g_b");
+    now += CFG.sessionMs; // second window done too
+    await town.sweep();
+    expect(events().filter((e) => e === "chat_7min")).toHaveLength(1);
+    expect(events().filter((e) => e === "extend_both")).toHaveLength(1);
+  });
+
+  test("leaving before 7 minutes does not count as a full chat", async () => {
+    await pair();
+    now += 60_000;
+    await town.leave("g_a");
+    expect(events()).not.toContain("chat_7min");
+  });
+
+  test("rematch is counted separately from enter", async () => {
+    await pair();
+    await town.leave("g_a");
+    funnel = [];
+    now += 10_000;
+    await town.join("g_a", LISTEN, true, "rematch");
+    expect(events()).toEqual(["rematch", "queue_start"]);
   });
 });
 
